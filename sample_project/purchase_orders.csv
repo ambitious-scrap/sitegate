@@ -1,2 +1,3 @@
-# FICTIONAL PROJECT — schema only; no physical assets or manufacturer ratings have been entered.
+# FICTIONAL PROJECT — SYNTHETIC purchase record.
 po_line,po_number,asset_id,description,qty_ordered,rev
+L1,DEMO-PO,TEST-A,Demonstration motor,1,1

@@ -73,3 +73,40 @@ def test_clearance_without_measurement_is_unknown(bundle, records):
 def test_substitution_fails_against_submittal(bundle, records):
     checks, verdict, _ = evaluate(records, bundle(model=('SRT2200XLI', None)))
     assert verdict == Decision.HOLD_ADVISED and checks['approved_model'].status == Status.FAIL
+
+
+def test_one_confusable_serial_requests_closeup_without_hold(bundle, records):
+    checks, verdict, _ = evaluate(records, bundle(serial=('AXO00123', None)))
+    assert verdict == Decision.MORE_EVIDENCE_REQUIRED
+    assert checks['identity'].status == Status.UNKNOWN
+    assert 'OCR-confusable' in checks['identity'].reason
+
+
+def test_physics_downgrades_only_the_rating_it_calls_into_question(bundle, records):
+    checks, verdict, _ = evaluate(records, bundle(voltage_v=('280', 'V')))
+    assert verdict == Decision.MORE_EVIDENCE_REQUIRED and checks['voltage_v'].status == Status.UNKNOWN
+    assert 'mutually inconsistent' in checks['voltage_v'].reason
+    checks, verdict, _ = evaluate(records, bundle(voltage_v=('280', 'V'), room='R2'))
+    assert verdict == Decision.HOLD_ADVISED and checks['assigned_room'].status == Status.FAIL
+
+
+def test_shared_asset_qr_links_closeup_to_wide_frame(tmp_path, monkeypatch, bundle, records):
+    import cv2
+    import numpy as np
+    import qrcode
+    from sitegate import perception
+    from sitegate.schemas import RunMeta
+
+    records.equipment['A']['asset_tag'] = 'UNIT-A'
+    canvas = np.full((680, 1050, 3), 210, np.uint8)
+    for x, payload in ((70, 'ASSET:UNIT-A'), (650, 'ROOM:R2')):
+        code = np.asarray(qrcode.make(payload, box_size=6).convert('RGB'))
+        canvas[130:130 + code.shape[0], x:x + code.shape[1]] = code
+    path = tmp_path / 'wide.png'
+    cv2.imwrite(str(path), canvas)
+    monkeypatch.setattr(perception, '_cached_read', lambda *_: {'single_equipment_visible': True})
+    wide = perception.read_photo(path, 'wide', RunMeta())
+    close = bundle(room=None, asset_tag=('UNIT-A', None))
+    checks, verdict, _ = evaluate(records, wide, close)
+    assert verdict == Decision.HOLD_ADVISED and checks['assigned_room'].observed == 'R2'
+    assert checks['assigned_room'].evidence[0].source == str(path)

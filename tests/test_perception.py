@@ -30,11 +30,20 @@ def test_tag_only_image_is_not_colocated(tmp_path, monkeypatch):
     import qrcode
 
     photo = tmp_path / 'tag.png'
-    qrcode.make('SITEGATE:R1').save(photo)
+    qrcode.make('ROOM:R1').save(photo)
     monkeypatch.setattr(perception, '_cached_read', lambda *_: {})
     bundle = perception.read_photo(photo, 'frame', RunMeta())
-    assert bundle.location_evidence[0].room_id == 'SITEGATE:R1'
+    assert bundle.location_evidence[0].room_id == 'R1'
     assert not bundle.location_evidence[0].colocated
+
+
+def test_unprefixed_qr_is_not_location_evidence(tmp_path, monkeypatch):
+    import qrcode
+
+    photo = tmp_path / 'bare.png'
+    qrcode.make('R1').save(photo)
+    monkeypatch.setattr(perception, '_cached_read', lambda *_: {'single_equipment_visible': True})
+    assert not perception.read_photo(photo, 'bare', RunMeta()).location_evidence
 
 
 def test_replay_never_calls_provider(tmp_path, monkeypatch):

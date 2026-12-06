@@ -32,7 +32,7 @@ def replay(tmp_path, monkeypatch, project_path):
         rng = np.random.default_rng(7 if serial else 9)
         img = rng.integers(55, 200, (700, 1000, 3), dtype=np.uint8)
         qr = qrcode.QRCode(box_size=5, border=4)
-        qr.add_data('SITEGATE:R2')
+        qr.add_data('ROOM:R2')
         tag = np.asarray(qr.make_image().convert('RGB'))
         img[20:20+tag.shape[0], 20:20+tag.shape[1]] = tag
         cv2.imwrite(str(path), img)
@@ -100,4 +100,5 @@ def test_cli_runs_replay_and_exports_real_room_tags(replay, tmp_path):
     result = cli('inspect', photo, '--gate', 'receiving')
     assert result['decision'] == 'HOLD_ADVISED' and result['meta']['est_cost_usd'] == 0
     tags = cli('tags', '--out', str(tmp_path / 'tags'))
-    assert {quality.decode_qr(quality.load(path))[0]['text'] for path in tags['tags']} == {'SITEGATE:R1', 'SITEGATE:R2'}
+    assert {quality.decode_qr(quality.load(path))[0]['text'] for path in tags['tags']} == {
+        'ROOM:R1', 'ROOM:R2', 'ASSET:A', 'ASSET:B'}

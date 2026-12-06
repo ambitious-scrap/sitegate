@@ -103,6 +103,7 @@ class PhysicsCheck(BaseModel):
     computed: Optional[float] = None
     stated: Optional[float] = None
     deviation_pct: Optional[float] = None
+    fields: tuple[str, ...] = ()
     evidence: list[Citation] = Field(default_factory=list)
 
 

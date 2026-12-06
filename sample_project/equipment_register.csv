@@ -1,2 +1,3 @@
-# FICTIONAL PROJECT — schema only; no physical assets or manufacturer ratings have been entered.
-asset_id,category,manufacturer,model,serial,voltage_v,current_a,power_kva,power_kw,phase,assigned_room,po_line,submittal_id,rev
+# FICTIONAL PROJECT — SYNTHETIC demo motor. No manufacturer, model, serial or rating is asserted.
+asset_id,asset_tag,category,manufacturer,model,serial,voltage_v,current_a,power_kva,power_kw,phase,assigned_room,po_line,submittal_id,rev
+TEST-A,SITEGATE TEST A,motor,,,,,,,,,R1,L1,,1

@@ -1,2 +1,5 @@
-# FICTIONAL PROJECT — schema only; no physical assets or manufacturer ratings have been entered.
+# FICTIONAL PROJECT — SYNTHETIC demonstration schedule, not a real job.
 activity_id,name,duration_d,predecessors,asset_id,rev
+A1,Pre-installation review,1,,TEST-A,1
+A2,Install motor,1,A1,TEST-A,1
+A3,Commission skid,1,A2,,1

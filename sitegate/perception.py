@@ -190,7 +190,23 @@ def observe(photo: str | Path, observation_id: str | None = None, meta: RunMeta 
     img = q.load(photo)
     qual = q.assess_image(img, photo)
     obs = Observation(observation_id=observation_id or Path(photo).stem, photo=photo, quality=qual)
-    obs.location_tags = q.decode_qr(img)
+    asset_codes = {}
+    for tag in q.decode_qr(img):
+        prefix, _, value = tag["text"].partition(":")
+        if not value.strip():
+            continue
+        value = value.strip()
+        if prefix == "ROOM":
+            obs.location_tags.append({**tag, "text": value})
+        elif prefix == "ASSET":
+            asset_codes.setdefault(_norm(value), (value, tag["bbox"]))
+    if len(asset_codes) == 1:
+        value, box = next(iter(asset_codes.values()))
+        obs.fields["asset_tag"] = FieldReading(
+            name="asset_tag", value=value, agreement=1.0, legible=True, bbox=box)
+    elif asset_codes:
+        obs.fields["asset_tag"] = FieldReading(
+            name="asset_tag", readings=[value for value, _ in asset_codes.values()])
 
     # Glare may be on a small part of the plate even in an otherwise usable frame.
     # Global brightness alone never proves a nameplate value is absent.
@@ -226,7 +242,9 @@ def observe(photo: str | Path, observation_id: str | None = None, meta: RunMeta 
     types = [r.get("equipment_type") for r in reads[:2]]
     if isinstance(types[0], str) and isinstance(types[1], str) and _norm(types[0]) == _norm(types[1]):
         obs.equipment_type = types[0]
-    obs.fields = _vote(reads, bounds, img.shape)
+    voted = _vote(reads, bounds, img.shape)
+    voted.update(obs.fields)
+    obs.fields = voted
     obs.equipment_visible = all(r.get("single_equipment_visible") is True for r in reads[:2])
     confirmed = {s["text"].strip().casefold() for s in _items(reads[1].get("location_signs"))
                  if isinstance(s.get("text"), str) and q.valid_box(s.get("box_2d"))}

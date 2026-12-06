@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from math import isfinite
 
-from .linkage import normal_serial, normal_text
+from .linkage import _serial, normal_text
 from .observations import MergedEvidence
 from .physics import cite_field, phase, quantity, read_field
 from .project import Project
@@ -39,21 +39,22 @@ def verify(evidence: MergedEvidence, identity: IdentityResolution, obligations: 
            project: Project, physics: list[PhysicsCheck]) -> tuple[list[CheckResult], Decision, float]:
     if identity.status != "identified" or evidence.conflicting_identity:
         return [], Decision.MORE_EVIDENCE_REQUIRED, 0.0
-    inconsistent = any(result.status == "inconsistent" for result in physics)
+    anomalies = [result for result in physics if result.status == "inconsistent"]
+    suspect = {name for result in anomalies for name in result.fields}
     asset = project.equipment[identity.asset_id]
-    checks = [_verify_one(evidence, obligation, project, asset, identity.posterior, inconsistent)
+    checks = [_verify_one(evidence, obligation, project, asset, identity.posterior, bool(anomalies), suspect)
               for obligation in obligations]
     mandatory = [result for result in checks if result.obligation.mandatory]
     if any(result.status == CheckStatus.FAIL for result in mandatory):
         decision = Decision.HOLD_ADVISED
-    elif inconsistent or any(result.status == CheckStatus.UNKNOWN for result in mandatory):
+    elif anomalies or any(result.status == CheckStatus.UNKNOWN for result in mandatory):
         decision = Decision.MORE_EVIDENCE_REQUIRED
     else:
         decision = Decision.READY_FOR_REVIEW
     return checks, decision, min((result.confidence for result in mandatory), default=0.0)
 
 
-def _verify_one(evidence, obligation, project, asset, posterior, inconsistent):
+def _verify_one(evidence, obligation, project, asset, posterior, inconsistent, suspect):
     name = obligation.check
     expected = obligation.expected
     citations = []
@@ -61,6 +62,9 @@ def _verify_one(evidence, obligation, project, asset, posterior, inconsistent):
     state = Epistemic.observed
 
     def finish(outcome=None, observed=None, reason=None):
+        if outcome is False and name in suspect:
+            outcome = None
+            reason = "Values on the plate are mutually inconsistent; re-photograph the ratings block."
         status = CheckStatus.UNKNOWN if outcome is None else CheckStatus.PASS if outcome else CheckStatus.FAIL
         confidence = (min(scores, default=1.0) * posterior * (.6 if inconsistent else 1.0)
                       if outcome is not None else 0.0)
@@ -143,8 +147,10 @@ def _verify_one(evidence, obligation, project, asset, posterior, inconsistent):
     if item is None:
         return finish()
     if name == "identity":
-        value = normal_serial(item.value)
-        return finish(value == normal_serial(str(expected)), item.value) if value else finish()
+        match = _serial(item.value, str(expected))
+        if match == "fuzzy":
+            return finish(reason="Serial differs only by an OCR-confusable or single character. Retake the serial close-up.")
+        return finish(match == "agree", item.value) if match != "missing" else finish()
     if name == "phase":
         actual, target = phase(item.value), phase(str(expected))
         return finish(actual == target, item.value) if actual is not None and target is not None else finish()

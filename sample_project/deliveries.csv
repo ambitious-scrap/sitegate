@@ -1,2 +1,3 @@
-# FICTIONAL PROJECT — schema only; no physical assets or manufacturer ratings have been entered.
+# FICTIONAL PROJECT — SYNTHETIC receipt record.
 delivery_id,po_line,qty_delivered,date
+D1,L1,1,2026-12-06

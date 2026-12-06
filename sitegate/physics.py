@@ -57,7 +57,7 @@ def check(obs: Observation) -> list[PhysicsCheck]:
     def relation(label, fields, computed, stated, *, upper=False, frequency=False):
         evidence = [cite_field(obs, item) for name in fields if (item := read_field(obs, name))]
         if computed is None or stated is None:
-            return PhysicsCheck(relation=label, status="not_applicable", evidence=evidence,
+            return PhysicsCheck(relation=label, status="not_applicable", evidence=evidence, fields=fields,
                                 detail="A rating is absent, disputed, a range, or has no usable unit.")
         if frequency:
             ok = stated in (50, 60)
@@ -70,7 +70,8 @@ def check(obs: Observation) -> list[PhysicsCheck]:
             detail = f"The ratings imply {qualifier} {computed:.3g}; the nameplate states {stated:.3g} (6% tolerance)."
         return PhysicsCheck(relation=label, status="consistent" if ok else "inconsistent",
                             computed=None if frequency else computed, stated=stated,
-                            deviation_pct=None if delta is None else delta * 100, detail=detail, evidence=evidence)
+                            deviation_pct=None if delta is None else delta * 100, detail=detail,
+                            evidence=evidence, fields=fields)
 
     v, i, s, p, pf, hz = (scalar(name, unit) for name, unit in (
         ("voltage_v", "V"), ("current_a", "A"), ("power_kva", "kVA"),

@@ -22,7 +22,7 @@ def main():
     get = commands.add_parser("get", help="Fetch a saved decision")
     get.add_argument("decision_id")
     commands.add_parser("revalidate", help="Check saved decisions for stale record revisions")
-    tags = commands.add_parser("tags", help="Generate printable QR tags from the room register")
+    tags = commands.add_parser("tags", help="Generate printable room and asset QR tags")
     tags.add_argument("--out", type=Path, default=Path(".state/tags"))
     evaluation = commands.add_parser("eval", help="Evaluate photo labels or run offline rules fixtures")
     evaluation.add_argument("--labels", type=Path, default=Path("eval/labels.csv"))
@@ -54,13 +54,16 @@ def run(args):
             return Ledger().revalidate()
         case "tags":
             import qrcode
+            records = project.load()
             paths = []
-            for room_id, room in project.load().rooms.items():
-                if room.get("qr_text"):
-                    args.out.mkdir(parents=True, exist_ok=True)
-                    path = args.out / ("room-" + quote(room_id, safe="") + ".png")
-                    qrcode.make(room["qr_text"]).save(path)
-                    paths.append(str(path))
+            codes = [("room", room_id, f"ROOM:{room_id}") for room_id in records.rooms]
+            codes.extend(("asset", asset_id, f"ASSET:{row.get('asset_tag') or asset_id}")
+                         for asset_id, row in records.equipment.items())
+            for kind, key, payload in codes:
+                args.out.mkdir(parents=True, exist_ok=True)
+                path = args.out / (kind + "-" + quote(key, safe="") + ".png")
+                qrcode.make(payload).save(path)
+                paths.append(str(path))
             return {"tags": paths}
         case "eval":
             from .evaluation import evaluate_fixtures, evaluate_photos
