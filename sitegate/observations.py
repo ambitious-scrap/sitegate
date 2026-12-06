@@ -36,11 +36,20 @@ def merge(bundles: list[ObservationBundle]) -> MergedEvidence:
         raise ValueError("inspection requires at least one equipment observation")
     fields = {}
     sources = {}
-    identified_frames = [frame for frame in frames if any(read_field(frame, name) for name in IDENTIFIERS)]
+    identified_frames = []
+    identifier_kinds = set()
+    linked_kinds = False
+    for frame in frames:
+        kinds = [name for name in IDENTIFIERS if read_field(frame, name)]
+        if kinds:
+            identified_frames.append(frame)
+            identifier_kinds.update(kinds)
+            linked_kinds |= len(kinds) == len(IDENTIFIERS)
     # When at least one frame has an identifier, an unrelated anonymous close-up
     # cannot fill a checked value that the identified unit's own frames did not show.
     usable_frames = identified_frames or frames
-    conflicting_identity = False
+    # Separate serial-only and tag-only photos may show different equipment.
+    conflicting_identity = len(identifier_kinds) > 1 and not linked_kinds
     for name in dict.fromkeys(name for frame in frames for name in frame.fields):
         accepted = [(frame, item) for frame in usable_frames if (item := read_field(frame, name))]
         distinct = {_key(name, reading) for _, reading in accepted}

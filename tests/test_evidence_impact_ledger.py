@@ -30,6 +30,20 @@ def test_two_different_serials_are_not_combined(bundle, records):
     assert result.asset.status == 'ambiguous' and result.decision == Decision.MORE_EVIDENCE_REQUIRED
 
 
+def test_disjoint_serial_and_asset_tag_photos_do_not_establish_location(bundle, records):
+    serial = bundle(room=None)
+    tag = bundle(photo='tagged-other-unit.jpg', serial=None, asset_tag=('UNKNOWN-TAG', None))
+    result = decide([serial, tag], 'pre_installation', records)
+    assert result.decision == Decision.MORE_EVIDENCE_REQUIRED and result.asset.status == 'ambiguous'
+
+
+def test_mapped_room_conflicts_are_disputed_not_held(bundle, records):
+    result = decide([bundle(), bundle(photo='other-room.jpg', room='R2')], 'pre_installation', records)
+    room = next(check for check in result.checks if check.obligation.check == 'assigned_room')
+    assert result.decision == Decision.MORE_EVIDENCE_REQUIRED and room.observed is None
+    assert result.next_evidence[0].kind == 'location_in_frame'
+
+
 def test_anonymous_photo_cannot_fill_a_rating_for_identified_unit(bundle, records):
     result = decide([bundle(voltage_v=None), bundle(photo='anonymous.jpg', serial=None)], 'pre_installation', records)
     assert result.decision == Decision.MORE_EVIDENCE_REQUIRED
