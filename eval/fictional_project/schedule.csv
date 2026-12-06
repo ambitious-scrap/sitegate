@@ -1,0 +1,6 @@
+# FICTIONAL rules fixture; not a real site record or a manufacturer specification.
+activity_id,name,duration_d,predecessors,asset_id,rev
+01,Receive UPS,2,,A,1
+02,Install UPS,3,01,A,1
+03,Independent civil work,7,,,1
+04,Commission,1,02;03,,1

@@ -1,0 +1,4 @@
+# FICTIONAL rules fixture; not a real site record or a manufacturer specification.
+delivery_id,po_line,qty_delivered,date
+D1,L1,1,2026-12-06
+D2,L2,1,2026-12-06

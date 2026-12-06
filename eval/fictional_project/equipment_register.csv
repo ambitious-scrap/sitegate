@@ -1,0 +1,4 @@
+# FICTIONAL rules fixture; not a real site record or a manufacturer specification.
+asset_id,category,manufacturer,model,serial,voltage_v,current_a,power_kva,power_kw,phase,assigned_room,po_line,submittal_id,rev
+A,UPS,Schneider Electric,SRT3000XLI,AX000123,230,13.04,3,2.7,1,R1,L1,S1,1
+B,UPS,Schneider Electric,SRT3000XLI,QY999876,230,13.04,3,2.7,1,R1,L2,S1,1

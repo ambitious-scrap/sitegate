@@ -1,0 +1,271 @@
+{
+  "provenance": "FICTIONAL; hand-written test inputs only. No photos or manufacturer spec claims.",
+  "project": "fictional_project",
+  "default_fields": {
+    "manufacturer": [
+      "Schneider Electric",
+      null
+    ],
+    "model": [
+      "SRT3000XLI",
+      null
+    ],
+    "serial": [
+      "AX000123",
+      null
+    ],
+    "voltage_v": [
+      "230",
+      "V"
+    ],
+    "current_a": [
+      "13.04",
+      "A"
+    ],
+    "power_kva": [
+      "3000",
+      "VA"
+    ],
+    "power_kw": [
+      "2700",
+      "W"
+    ],
+    "phase": [
+      "1~",
+      null
+    ],
+    "frequency_hz": [
+      "50",
+      "Hz"
+    ],
+    "power_factor": [
+      "0.9",
+      null
+    ]
+  },
+  "cases": [
+    {
+      "case": "clear installation",
+      "gate": "pre_installation",
+      "expected_decision": "READY_FOR_REVIEW",
+      "expected_asset": "A"
+    },
+    {
+      "case": "voltage range contains approved 230 V",
+      "gate": "pre_installation",
+      "expected_decision": "READY_FOR_REVIEW",
+      "expected_asset": "A",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "fields": {
+            "voltage_v": [
+              "220–240",
+              "V"
+            ],
+            "current_a": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "room mismatch",
+      "gate": "pre_installation",
+      "expected_decision": "HOLD_ADVISED",
+      "expected_asset": "A",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "room": "SITEGATE:R2"
+        }
+      ]
+    },
+    {
+      "case": "approved voltage mismatch",
+      "gate": "pre_installation",
+      "expected_decision": "HOLD_ADVISED",
+      "expected_asset": "A",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "fields": {
+            "voltage_v": [
+              "250",
+              "V"
+            ],
+            "current_a": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "unapproved substitution",
+      "gate": "pre_installation",
+      "expected_decision": "HOLD_ADVISED",
+      "expected_asset": "A",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "fields": {
+            "model": [
+              "SRT2200XLI",
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "missing serial with identical units",
+      "gate": "pre_installation",
+      "expected_decision": "MORE_EVIDENCE_REQUIRED",
+      "expected_asset": null,
+      "expected_evidence": "serial",
+      "frames": [
+        {
+          "fields": {
+            "serial": null
+          },
+          "quality": "marginal",
+          "glare_side": "upper-right"
+        }
+      ]
+    },
+    {
+      "case": "open-set serial",
+      "gate": "pre_installation",
+      "expected_decision": "MORE_EVIDENCE_REQUIRED",
+      "expected_asset": null,
+      "expected_evidence": "serial",
+      "frames": [
+        {
+          "fields": {
+            "serial": [
+              "OTHER-95742",
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "not in same frame",
+      "gate": "pre_installation",
+      "expected_decision": "MORE_EVIDENCE_REQUIRED",
+      "expected_asset": "A",
+      "expected_evidence": "assigned_room",
+      "frames": [
+        {
+          "room": null
+        },
+        {
+          "room": "SITEGATE:R2",
+          "equipment_visible": false,
+          "fields": {
+            "serial": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "different stated voltages across photos",
+      "gate": "pre_installation",
+      "expected_decision": "MORE_EVIDENCE_REQUIRED",
+      "expected_asset": "A",
+      "expected_evidence": "voltage_v",
+      "frames": [
+        {},
+        {
+          "fields": {
+            "voltage_v": [
+              "228",
+              "V"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "physics inconsistency alone",
+      "gate": "pre_installation",
+      "expected_decision": "MORE_EVIDENCE_REQUIRED",
+      "expected_asset": "A",
+      "expected_evidence": "physics_consistency",
+      "frames": [
+        {
+          "fields": {
+            "frequency_hz": [
+              "55",
+              "Hz"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "unreadable first frame, readable retake",
+      "gate": "pre_installation",
+      "expected_decision": "READY_FOR_REVIEW",
+      "expected_asset": "A",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "fields": {
+            "serial": null,
+            "voltage_v": null
+          },
+          "room": null
+        },
+        {}
+      ]
+    },
+    {
+      "case": "short receipt",
+      "gate": "receiving",
+      "expected_decision": "HOLD_ADVISED",
+      "expected_asset": "A",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "room": null
+        }
+      ]
+    },
+    {
+      "case": "complete receipt",
+      "gate": "receiving",
+      "expected_decision": "READY_FOR_REVIEW",
+      "expected_asset": "B",
+      "expected_evidence": null,
+      "frames": [
+        {
+          "fields": {
+            "serial": [
+              "QY999876",
+              null
+            ]
+          },
+          "room": null
+        }
+      ]
+    },
+    {
+      "case": "two unit identifiers conflict",
+      "gate": "pre_installation",
+      "expected_decision": "MORE_EVIDENCE_REQUIRED",
+      "expected_asset": null,
+      "expected_evidence": "serial",
+      "frames": [
+        {},
+        {
+          "fields": {
+            "serial": [
+              "QY999876",
+              null
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

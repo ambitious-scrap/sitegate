@@ -1,0 +1,2 @@
+# FICTIONAL PROJECT — schema only; no physical assets or manufacturer ratings have been entered.
+asset_id,category,manufacturer,model,serial,voltage_v,current_a,power_kva,power_kw,phase,assigned_room,po_line,submittal_id,rev

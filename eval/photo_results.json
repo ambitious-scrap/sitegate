@@ -1,0 +1,41 @@
+{
+  "provenance": "Real-photo evaluation manifest; empty until real photos are labelled.",
+  "split": "all",
+  "case_count": 0,
+  "decision_accuracy": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null
+  },
+  "false_ready_rate": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null
+  },
+  "false_hold_rate": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null
+  },
+  "correct_evidence_request_rate": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null
+  },
+  "asset_accuracy": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null
+  },
+  "field_reading_accuracy": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null
+  },
+  "approx_false_ready_95_upper_bound_if_independent": null,
+  "mean_cost_usd": null,
+  "mean_latency_s": null,
+  "llm_calls": 0,
+  "models": [],
+  "cases": []
+}

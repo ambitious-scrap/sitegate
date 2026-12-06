@@ -1,0 +1,4 @@
+# FICTIONAL rules fixture; not a real site record or a manufacturer specification.
+po_line,po_number,asset_id,description,qty_ordered,rev
+L1,PO1,A,UPS,2,1
+L2,PO2,B,UPS,1,1

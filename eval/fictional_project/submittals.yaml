@@ -1,0 +1,10 @@
+# FICTIONAL rules fixture; not a real site record or a manufacturer specification.
+S1:
+  manufacturer: Schneider Electric
+  model: SRT3000XLI
+  voltage_v: 230
+  phase: 1
+  power_kva: 3
+  power_kw: 2.7
+  section: 2.1
+  rev: 1

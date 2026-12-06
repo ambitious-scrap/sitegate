@@ -1,0 +1,4 @@
+# FICTIONAL rules fixture; not a real site record or a manufacturer specification.
+room_id,name,qr_text
+R1,Electrical one,SITEGATE:R1
+R2,Electrical two,SITEGATE:R2
