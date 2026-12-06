@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ labels[record.decision.value] + ' · ' if record else '' }}SiteGate</title>
   <link rel="stylesheet" href="/assets/sitegate.css">
+  <script src="/assets/inspection.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to inspection</a>
@@ -24,7 +25,7 @@
       <div><dt>Confidence*</dt><dd>{{ confidence_pct }}%</dd></div>
       <div><dt>Run</dt><dd>{{ '%.2f'|format(record.meta.latency_s) }} s · ${{ '%.5f'|format(record.meta.est_cost_usd) }}</dd></div>
     </dl>
-    <p class="subtle">*Heuristic. Human authorization is pending.{% if replay %} Offline replay; no vision calls in this run.{% endif %}</p>
+    <p class="subtle">*Heuristic. Human authorization is pending.{% if record.meta.llm_calls == 0 %} No new vision calls in this run.{% endif %}</p>
   </header>
   <div class="report-grid">
     <section aria-labelledby="checks-title" class="checks">
@@ -97,7 +98,7 @@
     <div>
       <h2 id="upload-title">{{ 'Add evidence' if record else 'Start an inspection' }}</h2>
       <p>Show the nameplate clearly. For room verification, keep a readable serial or asset tag and the room marker in the same frame.</p>
-      <p class="subtle">Live mode sends equipment images to Gemini, not project records.</p>
+      <p class="subtle">{% if replay %}Offline replay uses saved image reads and does not contact Gemini.{% else %}Live mode sends equipment images to Gemini, not project records.{% endif %}</p>
     </div>
     <form action="/inspect" method="post" enctype="multipart/form-data">
       <input type="hidden" name="token" value="{{ token }}">
@@ -108,6 +109,7 @@
       <span id="file-types" class="hint">JPG, PNG or WebP. Up to 4 images, 12 MB each.</span>
       <label class="confirm"><input type="checkbox" name="equipment_only" value="yes" required> These photos contain no people, reflections of people, or confidential data.</label>
       <button type="submit">{{ 'Inspect with added evidence' if record else 'Inspect equipment' }}</button>
+      <p class="submission-status hint" role="status"></p>
     </form>
   </section>
   <footer>SiteGate is advisory. An authorised person releases or holds the work.</footer>

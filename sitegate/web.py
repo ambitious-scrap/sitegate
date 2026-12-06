@@ -47,7 +47,8 @@ async def local_headers(request: Request, call_next):
     else:
         response = await call_next(request)
     response.headers['Content-Security-Policy'] = (
-        "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
+        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
     response.headers['Cache-Control'] = 'no-store'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     return response
@@ -81,6 +82,7 @@ async def report(request: Request, decision_id: str):
 
 @app.post('/inspect', response_class=HTMLResponse)
 async def upload(request: Request):
+    decision_id = None
     try:
         async with request.form(max_files=MAX_FILES, max_fields=4) as form:
             token = form.get('token')
@@ -95,15 +97,30 @@ async def upload(request: Request):
                     (not isinstance(decision_id, str) or not DECISION_ID.fullmatch(decision_id))):
                 return page(request, error='Select a valid inspection or start a new one.', status=400)
             if not files or any(not _valid_upload(file) for file in files):
-                return page(request, error='Choose up to four JPG, PNG, or WebP photos, each 12 MB or less.', status=400)
+                return await retry_page(request, decision_id,
+                                        'Choose up to four JPG, PNG, or WebP photos, each 12 MB or less.', 400)
             result = await run_sync(_inspect_uploads, files, gate, decision_id)
     except HTTPException as error:
         return page(request, error='Invalid upload. Choose up to four photos.', status=error.status_code)
-    except APIError:
-        return page(request, error='Gemini could not read these photos. Check quota and the model configuration.', status=502)
+    except APIError as error:
+        if error.code == 402:
+            return await retry_page(request, decision_id,
+                                    'Gemini rejected the request because prepaid credits are depleted. Fund the configured project or use a funded key, then select the photos again.', 502)
+        return await retry_page(request, decision_id,
+                                'Gemini could not read these photos. Check the quota and model configuration, then select the photos again.', 502)
     except (OSError, ValueError, RuntimeError) as error:
-        return page(request, error=str(error), status=400)
+        return await retry_page(request, decision_id, str(error), 400)
     return RedirectResponse(request.url_for('report', decision_id=result.decision_id), status_code=303)
+
+
+async def retry_page(request: Request, decision_id: str | None, error: str, status: int):
+    record = None
+    if decision_id:
+        try:
+            record = await run_sync(Ledger().get, decision_id)
+        except ValueError:
+            pass
+    return page(request, record=record, error=error, status=status)
 
 
 def _valid_upload(file):

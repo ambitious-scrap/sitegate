@@ -126,8 +126,22 @@ def test_web_upload_replay_shows_crops_and_blocks_without_consent(replay, monkey
             result = browser.post('/inspect', data=form, files={'photos': ('retake.png', payload, 'image/png')})
         assert result.status_code == 200 and 'Hold advised' in result.text
         assert result.text.index('Equipment is in its assigned room') < result.text.index('Serial matches the register')
-        assert 'Offline replay; no vision calls' in result.text
+        assert 'No new vision calls in this run' in result.text
         assert 'equipment_register.csv' in result.text and 'Schedule impact' in result.text
         image_url = re.search(r'<img[^>]+src="([^"]+)"', result.text)[1]
         crop = browser.get(image_url)
         assert crop.status_code == 200 and crop.headers['content-type'] == 'image/jpeg' and crop.content[:2] == b'\xff\xd8'
+
+        from google.genai.errors import ClientError
+
+        def reject_for_billing(*_):
+            raise ClientError(402, {'error': {'message': 'fixture billing rejection'}}, None)
+
+        monkeypatch.setenv('SITEGATE_MODE', 'live')
+        monkeypatch.setattr(perception, 'CACHE_DIR', Path(env['SITEGATE_CACHE']) / 'uncached')
+        monkeypatch.setattr(perception, 'GeminiReader', lambda: SimpleNamespace(read=reject_for_billing))
+        with open(second, 'rb') as payload:
+            failed = browser.post('/inspect', data=form, files={'photos': ('retake.png', payload, 'image/png')})
+        assert failed.status_code == 502 and 'prepaid credits are depleted' in failed.text
+        assert 'More evidence required' in failed.text
+        assert f'name="decision_id" value="{form["decision_id"]}"' in failed.text
