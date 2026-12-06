@@ -99,7 +99,7 @@ def evaluate_photos(labels: Path, truth: Path, split: str = 'all') -> dict:
     truth_map = {str(Path(photo).resolve()): fields for photo, fields in json.loads(truth.read_text()).items()}
     results = [(case, inspect(case['_photos'], case['gate'])) for case in cases
                if split == 'all' or (case.get('split') or 'dev') == split]
-    return _summarize(results, 'Real-photo evaluation manifest; empty until real photos are labelled.', split, truth_map)
+    return _summarize(results, 'Real-photo evaluation; only cases in the supplied manifest.', split, truth_map)
 
 
 def _fixture_bundles(case, defaults):

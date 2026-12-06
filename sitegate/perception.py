@@ -30,10 +30,10 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 load_dotenv(ROOT.parent / ".env")
 CACHE_DIR = Path(os.environ.get("SITEGATE_CACHE", ROOT / ".cache" / "perception"))
-MODEL = os.environ.get("SITEGATE_MODEL", "gemini-3.8-flash")
-# Paid Gemini 3.8 Flash rates per million tokens through December 2026.
-PRICE_IN = float(os.environ.get("SITEGATE_PRICE_IN", "0.75"))
-PRICE_OUT = float(os.environ.get("SITEGATE_PRICE_OUT", "3.75"))
+MODEL = os.environ.get("SITEGATE_MODEL", "gemini-3.1-flash-lite")
+# Paid Gemini 3.1 Flash-Lite text/image input and output rates per million tokens.
+PRICE_IN = float(os.environ.get("SITEGATE_PRICE_IN", "0.25"))
+PRICE_OUT = float(os.environ.get("SITEGATE_PRICE_OUT", "1.50"))
 
 CRITICAL = ["manufacturer", "model", "serial", "voltage_v", "current_a", "power_kva",
             "power_kw", "phase", "frequency_hz", "power_factor", "cooling_capacity_kw", "asset_tag"]
@@ -73,9 +73,11 @@ def _norm(v: str | None) -> str | None:
 class GeminiReader:
     def __init__(self, model: str = MODEL):
         from google import genai  # lazy: replay mode needs no key
-        key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        key_name = os.environ.get("SITEGATE_GEMINI_KEY_ENV")
+        key = os.environ.get(key_name) if key_name else (
+            os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
         if not key:
-            raise RuntimeError("GEMINI_API_KEY not set (or use SITEGATE_MODE=replay)")
+            raise RuntimeError(f"{key_name or 'GEMINI_API_KEY'} not set (or use SITEGATE_MODE=replay)")
         self.client = genai.Client(api_key=key)
         self.model = model
 

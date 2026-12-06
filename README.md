@@ -67,26 +67,26 @@ The matcher normalizes `2^weight` across candidates and a not-in-register hypoth
 
 ## Model, cost, and evaluation
 
-The only AI model is [Gemini 3.8 Flash](https://aistudio.google.com/docs/models/gemini-3.8-flash), available in the team key’s model list. On [Google’s published paid pricing](https://aistudio.google.com/docs/pricing#gemini-3.8-flash), through December 2026 the rates are **US$0.75 per million input tokens** and **US$3.75 per million output tokens**, including thinking output. Change `SITEGATE_MODEL`, `SITEGATE_PRICE_IN`, and `SITEGATE_PRICE_OUT` together if your model/tariff changes. `meta` reports model IDs, paid-rate estimate from actual uncached token counts, provider calls, and elapsed time through crop generation. Cached reads cost $0 for the current run. No live cost or latency has been measured yet.
+The verified live reader is [Gemini 3.1 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite). At [Google’s published paid rates](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite), text/image input is **US$0.25 per million tokens** and output (including thinking) is **US$1.50 per million tokens**. `meta` reports model IDs, paid-rate estimates from uncached token counts, and wall time through crop generation. If using a differently named credential in your private environment, set `SITEGATE_GEMINI_KEY_ENV` to its variable **name**, not its value. Set `SITEGATE_MODEL` and both `SITEGATE_PRICE_*` values together when changing model or tariff.
 
-| Metric | FICTIONAL rules run | Real-photo run |
+| Metric | FICTIONAL rules run | Team-photo dev run |
 | --- | ---: | ---: |
-| Cases | 14 | 0 |
-| Decision accuracy | 14/14 | — |
-| **False-ready** among expected HOLD or MORE | **0/10** | — |
-| False-hold among expected READY or MORE | 0/10 | — |
-| Correct first evidence request | 6/6 | — |
-| Correct asset among known identities | 11/11 | — |
-| Field-reading accuracy | Not measured | — |
-| Mean estimated cost / latency | $0 / 0.59 ms (rules only) | — |
+| Cases | 14 | 1 |
+| Decision accuracy | 14/14 | 1/1 (requested more evidence) |
+| **False-ready** among expected HOLD or MORE | **0/10** | **0/1** |
+| False-hold among expected READY or MORE | 0/10 | 0/1 |
+| Correct first evidence request | 6/6 | Not scored |
+| Correct asset among known identities | 11/11 | 0/1 (abstained) |
+| Field-reading accuracy | Not measured | 5/8 literal value/unit labels |
+| Estimated cost / latency | $0 / 0.59 ms (rules only) | $0.00533 / 12.76 s live; $0 / 0.26 s replay |
 
-[Raw rules run](eval/rules_results.json) · [Photo manifest](eval/labels.csv) · [Recorded photo run](eval/photo_results.json). The rules run tests hand-written observations, not Gemini or real-world safety. No independent real-photo sample exists for a statistical claim. For a future independent holdout with 0 false-ready out of *N* unsafe cases, the approximate 95% upper bound is 3/*N* (capped at 100%).
+[Raw rules run](eval/rules_results.json) · [Team-photo aggregate](eval/team_photo_smoke.json) · [Photo manifest template](eval/labels.csv). The rules run tests hand-written observations, not Gemini. The one team photo was a nameplate close-up with no room marker, not a holdout test. For a future independent holdout with 0 false-ready out of *N* unsafe cases, the approximate 95% upper bound is 3/*N* (capped at 100%).
 
 Add 4–6 labelled photos to `dev`, hold back the rest by physical equipment (not by crop or retake), and transcribe the visible fields into [`truth.json`](eval/truth.json). See the [evaluation format](eval/README.md). Cache live reads before running `SITEGATE_MODE=replay uv run sitegate eval --split holdout`.
 
 ## Data and limitations
 
-- Real benchmark inputs must be equipment-only photos taken by the team, with permission and no personal or confidential data. No real photos have been included or evaluated. The FICTIONAL project templates contain no invented asset records; the separate FICTIONAL rule scenarios have invented project assignments and serial strings strictly as test inputs, not manufacturer specifications. Product identifiers are real [Schneider Electric SRT3000XLI](https://www.se.com/ww/en/product/SRT3000XLI/) and [SRT2200XLI](https://www.se.com/ww/en/product/SRT2200XLI/).
+- Real benchmark inputs must be equipment-only photos taken by the team, with permission and no personal or confidential data. Team image files and equipment serials are not included in the public checkout. The FICTIONAL project templates contain no invented asset records; the separate FICTIONAL rule scenarios have invented project assignments and serial strings strictly as test inputs, not manufacturer specifications. Product identifiers are real [Schneider Electric SRT3000XLI](https://www.se.com/ww/en/product/SRT3000XLI/) and [SRT2200XLI](https://www.se.com/ww/en/product/SRT2200XLI/).
 - All three views of a photo share the same pixels. They do not independently establish that a reading is correct. Nearby but detached photos do not establish location. Reflections, worn plates, multiple units, and mismatched photo sessions need a person to resolve.
 - The electrical checks use simple 1- and 3-phase rating relationships with a 6% tolerance; multi-range, mixed rating blocks, and unavailable units can prevent comparison. No electrical engineering approval or automatic procurement action.
 - Scope is equipment identity, selected ratings, receiving quantity from paperwork, and room markers. No LiDAR, installation clearance measurement from a photo, hidden-condition testing, resource-constrained schedule, or engineering release.

@@ -1,6 +1,6 @@
 # Evaluation
 
-[Rules run](rules_results.json): **FICTIONAL** records and hand-written inputs. Zero vision calls. [Photo run](photo_results.json): **zero labelled real-photo cases** at this run. These are different populations and are never pooled.
+[Rules run](rules_results.json): **FICTIONAL** records and hand-written inputs, with zero vision calls. [Team-photo aggregate](team_photo_smoke.json): one development photo with live telemetry and cached replay. The [empty starter run](photo_results.json) records the original public template before photos arrived. These populations are never pooled.
 
 ```sh
 uv run sitegate eval --fixtures eval/rules_cases.json
