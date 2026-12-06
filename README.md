@@ -101,5 +101,3 @@ Add 4–6 labelled photos to `dev`, hold back the rest by physical equipment (no
 - All three views of a photo share the same pixels. They do not independently establish that a reading is correct. Nearby but detached photos do not establish location. Reflections, worn plates, multiple units, and mismatched photo sessions need a person to resolve.
 - The electrical checks use simple 1- and 3-phase rating relationships with a 6% tolerance; multi-range, mixed rating blocks, and unavailable units can prevent comparison. No electrical engineering approval or automatic procurement action.
 - Scope is equipment identity, selected ratings, receiving quantity from paperwork, and room markers. No LiDAR, installation clearance measurement from a photo, hidden-condition testing, resource-constrained schedule, or engineering release.
-
-[Demo recording script](DEMO_SCRIPT.md) · [Nine-slide deck outline](DECK_OUTLINE.md)
