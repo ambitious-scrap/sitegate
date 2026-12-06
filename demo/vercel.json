@@ -1,0 +1,1 @@
+{"framework":null,"headers":[{"source":"/(.*)","headers":[{"key":"Content-Security-Policy","value":"default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]}

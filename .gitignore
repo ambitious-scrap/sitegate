@@ -8,5 +8,6 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+.vercel/
 /photos/*
 !/photos/.gitkeep

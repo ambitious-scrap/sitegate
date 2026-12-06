@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SiteGate equipment hold-point: recorded synthetic and real-image walkthrough.">
+  <title>SiteGate · Inspection replay</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to replay</a>
+  <header class="top"><div class="wrap mast"><strong>SiteGate</strong><a href="https://github.com/ambitious-scrap/sitegate">Source and MCP setup</a></div></header>
+  <main id="main" class="wrap">
+    <header class="intro"><h1>Verify equipment <em>before it moves.</em></h1><p>Replay a recorded equipment inspection, from an unreadable tag to a cited room mismatch.</p><p class="mode">Recorded demo · no uploads or live inference</p></header>
+    <nav aria-label="Recorded demo steps" class="steps">
+      <button type="button" aria-pressed="true" data-case="0">1 · SYNTHETIC first shot</button>
+      <button type="button" aria-pressed="false" data-case="1">2 · SYNTHETIC retake</button>
+      <button type="button" aria-pressed="false" data-case="2">3 · Real AC reading</button>
+    </nav>
+    <p id="message" role="status">Loading recorded evidence…</p>
+    <section class="review" aria-labelledby="scene-title" hidden>
+      <figure><figcaption id="provenance"></figcaption><img id="scene" width="1448" height="1086" alt=""></figure>
+      <div class="outcome"><h2 id="scene-title"></h2><p id="description"></p><p class="verdict" id="decision"></p><dl id="facts"></dl><p class="advice">Advisory only. Human authorization remains pending.</p></div>
+    </section>
+    <footer>Independent Kaya AI Grand Challenge entry. The local CLI and MCP server can inspect new photos; this page only replays recorded results.</footer>
+  </main>
+</body>
+</html>

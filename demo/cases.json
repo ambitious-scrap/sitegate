@@ -1,0 +1,77 @@
+[
+  {
+    "kind": "SYNTHETIC · CACHED REPLAY",
+    "title": "The first photo misses the asset tag",
+    "image": "SYNTHETIC/SYNTHETIC-glare.webp",
+    "description": "The room sign is readable, but flash glare obscures the asset tag. A room sign cannot identify the equipment.",
+    "decision": "MORE_EVIDENCE_REQUIRED",
+    "facts": [
+      [
+        "Asset",
+        "Not identified"
+      ],
+      [
+        "Next evidence",
+        "Take a sharp, glare-free close-up showing the serial number."
+      ],
+      [
+        "Vision calls in replay",
+        0
+      ]
+    ]
+  },
+  {
+    "kind": "SYNTHETIC · CACHED REPLAY",
+    "title": "The retake exposes a room mismatch",
+    "image": "SYNTHETIC/SYNTHETIC-retake.webp",
+    "description": "The retake shows the asset tag and room sign on the same frame. SiteGate matches the tag first, then checks location.",
+    "decision": "HOLD_ADVISED",
+    "facts": [
+      [
+        "Asset",
+        "TEST-A"
+      ],
+      [
+        "Observed room",
+        "R2"
+      ],
+      [
+        "Required room",
+        "R1"
+      ],
+      [
+        "Record citation",
+        "equipment_register.csv · asset_id=TEST-A"
+      ],
+      [
+        "Vision calls in replay",
+        0
+      ]
+    ]
+  },
+  {
+    "kind": "REAL TEAM PHOTO · RECORDED LIVE RESULT",
+    "title": "A real AC close-up asks for more evidence",
+    "image": "real-ac1-nameplate-excerpt.webp",
+    "description": "Source: ac1-nameplate-closeup.jpeg (ratings excerpt only). The original frame had no room sign, and the serial reading was disputed. SiteGate abstained.",
+    "decision": "MORE_EVIDENCE_REQUIRED",
+    "facts": [
+      [
+        "Fields matched",
+        "5/8 on one development photo"
+      ],
+      [
+        "Model",
+        "gemini-3.1-flash-lite"
+      ],
+      [
+        "Recorded live latency",
+        "12.76 s"
+      ],
+      [
+        "Estimated paid cost",
+        "$0.00533"
+      ]
+    ]
+  }
+]

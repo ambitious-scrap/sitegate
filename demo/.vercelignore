@@ -1,0 +1,5 @@
+replay/
+.env*
+.state/
+.cache/
+.vercel/

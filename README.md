@@ -10,6 +10,16 @@ SiteGate checks equipment before receiving or installation. It reads the photos,
 uv sync
 ```
 
+### Replay the SYNTHETIC demo without a key
+
+```sh
+export SITEGATE_MODE=replay SITEGATE_CACHE=demo/replay SITEGATE_PHOTO_DIRS=demo/SYNTHETIC SITEGATE_PROJECT=sample_project
+uv run sitegate inspect demo/SYNTHETIC/SYNTHETIC-glare.webp
+uv run sitegate add-evidence DECISION_ID demo/SYNTHETIC/SYNTHETIC-retake.webp
+```
+
+Use the first result's `decision_id`. The **SYNTHETIC** photo pair and [FICTIONAL project](sample_project) produce `MORE_EVIDENCE_REQUIRED`, then `HOLD_ADVISED` for the room mismatch, with zero vision calls in replay. The [public Vercel walkthrough](https://sitegate-kaya-demo.vercel.app/) displays those recorded results and one real reading; it does not accept uploads or call a model.
+
 Use Python 3.12 on macOS or Linux. Copy [`.env.example`](.env.example) to `.env` and set `GEMINI_API_KEY`. An exported value takes precedence over the file. SiteGate loads the repository’s `.env`, then the adjacent session’s `.env` if present.
 
 ```sh
@@ -24,7 +34,7 @@ uv run sitegate add-evidence DECISION_ID photos/retake.jpg
 uv run sitegate revalidate
 ```
 
-`SITEGATE_PROJECT` selects the project folder; [`sample_project`](sample_project) contains FICTIONAL record templates. Enter values transcribed from your own equipment and approved documents. Put photos in the checkout’s `photos/` folder or its sibling `photos/` folder, or configure approved directories with `SITEGATE_PHOTO_DIRS` (colon-separated). Files are never accepted from outside those directories. Do not include people, reflections of people, or confidential records. Live mode sends image views (not records) to Google. `SITEGATE_MODE=replay` uses the local cache and fails explicitly on a missing read. Images, cache, private project files, and decision history should not be published.
+`SITEGATE_PROJECT` selects the project folder; [`sample_project`](sample_project) contains FICTIONAL demo records. Use a separate project folder for live equipment. `sitegate tags` prints `ASSET:<tag>` and `ROOM:<room_id>` QR labels. Keep the asset tag attached to the unit and the room label visible in the same frame; unprefixed QR codes do not establish identity or location. The checkout’s `photos/` folder and its sibling are approved inputs by default; use `SITEGATE_PHOTO_DIRS` (colon-separated) for other directories. Live mode sends image views, not records, to Google. Supply no people, reflections of people, or confidential records. Private photos, caches, project files, and decision history should not be published.
 
 ### MCP (stdio)
 
@@ -86,7 +96,8 @@ Add 4–6 labelled photos to `dev`, hold back the rest by physical equipment (no
 
 ## Data and limitations
 
-- Real benchmark inputs must be equipment-only photos taken by the team, with permission and no personal or confidential data. Team image files and equipment serials are not included in the public checkout. The FICTIONAL project templates contain no invented asset records; the separate FICTIONAL rule scenarios have invented project assignments and serial strings strictly as test inputs, not manufacturer specifications. Product identifiers are real [Schneider Electric SRT3000XLI](https://www.se.com/ww/en/product/SRT3000XLI/) and [SRT2200XLI](https://www.se.com/ww/en/product/SRT2200XLI/).
+- Real benchmark inputs must be equipment-only photos taken by the team, with permission and no personal or confidential data. Only a serial-free [excerpt of the one team nameplate](demo/real-ac1-nameplate-excerpt.webp) is public; the original photo and equipment serial are not included. The bundled motor photos are **SYNTHETIC** Codex image-generation outputs. Their FICTIONAL project assigns a room but makes no claim about real manufacturers or ratings.
+- Earlier public nameplate smoke sources and reuse terms are listed in [the provenance table](eval/public_photo_sources.csv). They are not the team benchmark or part of the recorded demo.
 - All three views of a photo share the same pixels. They do not independently establish that a reading is correct. Nearby but detached photos do not establish location. Reflections, worn plates, multiple units, and mismatched photo sessions need a person to resolve.
 - The electrical checks use simple 1- and 3-phase rating relationships with a 6% tolerance; multi-range, mixed rating blocks, and unavailable units can prevent comparison. No electrical engineering approval or automatic procurement action.
 - Scope is equipment identity, selected ratings, receiving quantity from paperwork, and room markers. No LiDAR, installation clearance measurement from a photo, hidden-condition testing, resource-constrained schedule, or engineering release.
