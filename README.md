@@ -34,6 +34,8 @@ uv run uvicorn sitegate.web:app --host 127.0.0.1 --port 8765
 
 Open [the local inspection page](http://127.0.0.1:8765/). Upload one to four equipment-only photos, run the gate, and inspect the verdict, evidence crops, source rows, and follow-up requests. Uploads, crops and decisions are stored in the ignored `.state/` directory. Keep the server bound to loopback; it does not implement shared-user authentication. This optional interface was verified on local fixtures; use CLI and MCP for the submission unless the real-photo checkpoint passes.
 
+The optional interface takes visual cues from [Kaya’s public app entry](https://app.usekaya.ai/) and [Amber’s product page](https://usekaya.ai/products/amber). SiteGate is an independent challenge prototype, not an official Kaya application.
+
 ### MCP (stdio)
 
 Replace the two example paths with your actual `uv` binary and clone path (the SDK uses `MCPServer` v2):

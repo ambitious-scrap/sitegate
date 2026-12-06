@@ -89,16 +89,18 @@
     </aside>
   </div>
   {% else %}
+  <div class="start-flow">
   <header class="intro">
-    <h1>Verify equipment before it moves.</h1>
-    <p>Check an equipment photo against approved project records before receiving or installation. SiteGate cites each check and asks for another photo when it can’t tell.</p>
+    <h1>Verify equipment <span>before it moves.</span></h1>
+    <p>Check nameplates against project records before receiving or installation.</p>
+    <p class="intro-note">SiteGate cites each check and asks for another photo when it can’t tell.</p>
   </header>
   {% endif %}
   <section id="upload" class="upload" aria-labelledby="upload-title">
     <div>
       <h2 id="upload-title">{{ 'Add evidence' if record else 'Start an inspection' }}</h2>
-      <p>Show the nameplate clearly. For room verification, keep a readable serial or asset tag and the room marker in the same frame.</p>
-      <p class="subtle">{% if replay %}Offline replay uses saved image reads and does not contact Gemini.{% else %}Live mode sends equipment images to Gemini, not project records.{% endif %}</p>
+      <p>Show a readable nameplate. For room checks, include the room marker and a readable serial or asset tag in the same frame.</p>
+      <p class="subtle">{% if replay %}Offline replay. No photos are sent to Gemini.{% else %}Live mode sends equipment photos to Gemini, never project records.{% endif %}</p>
     </div>
     <form action="/inspect" method="post" enctype="multipart/form-data">
       <input type="hidden" name="token" value="{{ token }}">
@@ -112,7 +114,8 @@
       <p class="submission-status hint" role="status"></p>
     </form>
   </section>
-  <footer>SiteGate is advisory. An authorised person releases or holds the work.</footer>
+  {% if not record %}</div>{% endif %}
+  <footer>Independent challenge prototype. An authorised person releases or holds the work.</footer>
 </main>
 </body>
 </html>
