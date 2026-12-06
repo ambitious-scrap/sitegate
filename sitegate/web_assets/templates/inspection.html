@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ labels[record.decision.value] + ' · ' if record else '' }}SiteGate</title>
+  <link rel="stylesheet" href="/assets/sitegate.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to inspection</a>
+<header class="top"><div class="wrap top-inner"><a href="/" class="wordmark">SiteGate</a><span>Equipment hold point</span></div></header>
+{% macro value(data, unit=none) -%}
+  {% if data is mapping %}{% for entry in data.values() %}{{ entry }}{% if not loop.last %} / {% endif %}{% endfor %}
+  {% elif data is none %}—
+  {% else %}{{ data }}{% if unit %} {{ unit }}{% endif %}{% endif %}
+{%- endmacro %}
+<main id="main" class="wrap">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if record %}
+  <header class="verdict {{ record.decision.value|lower }}">
+    <h1>{{ labels[record.decision.value] }}</h1><p>{{ record.headline }}</p>
+    <dl class="meta">
+      <div><dt>Asset</dt><dd>{{ record.asset.asset_id or 'Not identified' }}</dd></div>
+      <div><dt>Confidence*</dt><dd>{{ confidence_pct }}%</dd></div>
+      <div><dt>Run</dt><dd>{{ '%.2f'|format(record.meta.latency_s) }} s · ${{ '%.5f'|format(record.meta.est_cost_usd) }}</dd></div>
+    </dl>
+    <p class="subtle">*Heuristic. Human authorization is pending.{% if replay %} Offline replay; no vision calls in this run.{% endif %}</p>
+  </header>
+  <div class="report-grid">
+    <section aria-labelledby="checks-title" class="checks">
+      <h2 id="checks-title">Gate checks</h2>
+      {% if checks %}
+      <p class="table-tip subtle">Scroll the table for evidence and citations.</p>
+      <div class="table-wrap" role="region" aria-labelledby="checks-title" tabindex="0">
+      <table aria-labelledby="checks-title">
+        <thead><tr><th scope="col">Check</th><th scope="col">Finding</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>
+        {% for check in checks %}
+          <tr>
+            <th scope="row">{{ check.obligation.description }}</th>
+            <td>
+              <span class="status {{ check.status.value|lower }}">{{ check.status.value }}</span>
+              <p>{{ check.reason }}</p>
+              <dl class="comparison">
+                <dt>Required</dt><dd>{{ value(check.obligation.expected, check.obligation.unit) }}</dd>
+                <dt>{{ 'Reported' if check.observed_state and check.observed_state.value == 'reported' else 'Observed' }}</dt>
+                <dd>{{ check.evidence[0].quote if check.observed is not none and check.obligation.unit and check.evidence and check.evidence[0].quote else value(check.observed) }}</dd>
+              </dl>
+            </td>
+            <td>
+              <div class="citation"><strong>{{ check.obligation.source.source }}</strong><br>{{ check.obligation.source.locator }}<br>
+                {% if check.obligation.source.revision %}<code title="{{ check.obligation.source.revision }}">{{ check.obligation.source.revision[:12] }}</code>{% endif %}
+              </div>
+              {% for citation in check.evidence %}
+                <div class="citation">
+                {% if citation.crop_path %}
+                  {% set crop_url = url_for('crop', decision_id=record.decision_id, filename=citation.crop_path|filename) %}
+                  <a href="{{ crop_url }}"><img loading="lazy" width="160" height="88" src="{{ crop_url }}" alt="Evidence crop: {{ citation.locator or check.obligation.description }}"></a>
+                {% endif %}
+                <strong>{{ citation.source|filename }}</strong>{% if citation.locator %}<br>{{ citation.locator }}{% endif %}
+                </div>
+              {% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}<p class="subtle">No gate checks ran because the unit could not be identified.</p>{% endif %}
+      {% if record.impact %}
+      <section aria-labelledby="impact-title">
+        <h2 id="impact-title">Schedule impact</h2>
+        <p>{{ record.impact.assumption }}</p>
+        {% if record.impact.blocked %}<ul>{% for activity in record.impact.blocked %}<li>{{ activity.activity_id }} · {{ activity.name }}</li>{% endfor %}</ul>{% endif %}
+        {% if record.impact.project_finish_slip_days is not none %}<p>Conditional finish slip: {{ record.impact.project_finish_slip_days }} days.</p>{% endif %}
+      </section>
+      {% endif %}
+    </section>
+    <aside class="next" aria-labelledby="next-title">
+      <h2 id="next-title">Next evidence</h2>
+      {% if record.next_evidence %}
+        <ol>{% for item in record.next_evidence %}<li><strong>{{ item.instruction }}</strong><p>{{ item.why }}</p></li>{% endfor %}</ol>
+      {% else %}<p>No additional evidence requested. Send the decision to an authorised reviewer.</p>{% endif %}
+      {% if record.physics|selectattr('status', 'equalto', 'inconsistent')|list %}
+      <details><summary>Electrical cross-checks</summary><ul>{% for item in record.physics if item.status == 'inconsistent' %}<li>{{ item.detail }}</li>{% endfor %}</ul></details>
+      {% endif %}
+      <p><a href="#upload">Add an evidence photo</a> · <a href="/">New inspection</a></p>
+    </aside>
+  </div>
+  {% else %}
+  <header class="intro">
+    <h1>Verify equipment before it moves.</h1>
+    <p>Check an equipment photo against approved project records before receiving or installation. SiteGate cites each check and asks for another photo when it can’t tell.</p>
+  </header>
+  {% endif %}
+  <section id="upload" class="upload" aria-labelledby="upload-title">
+    <div>
+      <h2 id="upload-title">{{ 'Add evidence' if record else 'Start an inspection' }}</h2>
+      <p>Show the nameplate clearly. For room verification, keep a readable serial or asset tag and the room marker in the same frame.</p>
+      <p class="subtle">Live mode sends equipment images to Gemini, not project records.</p>
+    </div>
+    <form action="/inspect" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="token" value="{{ token }}">
+      {% if record %}<input type="hidden" name="decision_id" value="{{ record.decision_id }}"><input type="hidden" name="gate" value="{{ record.gate }}">
+      {% else %}<label for="gate">Gate</label><select id="gate" name="gate"><option value="pre_installation">Pre-installation</option><option value="receiving">Receiving</option></select>{% endif %}
+      <label for="photos">Equipment photos</label>
+      <input id="photos" type="file" name="photos" accept="image/jpeg,image/png,image/webp" aria-describedby="file-types" multiple required>
+      <span id="file-types" class="hint">JPG, PNG or WebP. Up to 4 images, 12 MB each.</span>
+      <label class="confirm"><input type="checkbox" name="equipment_only" value="yes" required> These photos contain no people, reflections of people, or confidential data.</label>
+      <button type="submit">{{ 'Inspect with added evidence' if record else 'Inspect equipment' }}</button>
+    </form>
+  </section>
+  <footer>SiteGate is advisory. An authorised person releases or holds the work.</footer>
+</main>
+</body>
+</html>

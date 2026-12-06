@@ -91,6 +91,7 @@ def _photo_paths(photos: list[str]) -> list[str]:
     roots = [Path(item).resolve() for item in allowed.split(os.pathsep) if item] if allowed else [
         (root / "photos").resolve(), (root.parent / "photos").resolve(),
     ]
+    roots.append((state_root() / "uploads").resolve())
     paths = []
     for photo in photos:
         path = Path(photo).expanduser().resolve()

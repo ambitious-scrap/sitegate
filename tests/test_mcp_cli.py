@@ -101,3 +101,33 @@ def test_cli_runs_replay_and_exports_real_room_tags(replay, tmp_path):
     assert result['decision'] == 'HOLD_ADVISED' and result['meta']['est_cost_usd'] == 0
     tags = cli('tags', '--out', str(tmp_path / 'tags'))
     assert {quality.decode_qr(quality.load(path))[0]['text'] for path in tags['tags']} == {'SITEGATE:R1', 'SITEGATE:R2'}
+
+
+def test_web_upload_replay_shows_crops_and_blocks_without_consent(replay, monkeypatch):
+    import re
+    from fastapi.testclient import TestClient
+    from sitegate.web import app
+
+    env, first, second = replay
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    with TestClient(app, base_url='http://localhost') as browser:
+        token = re.search(r'name="token" value="([^"]+)"', browser.get('/').text)[1]
+        form = {'token': token, 'gate': 'pre_installation'}
+        with open(first, 'rb') as payload:
+            refused = browser.post('/inspect', data=form, files={'photos': ('fixture.png', payload, 'image/png')})
+        assert refused.status_code == 400 and 'Confirm the photos contain no people' in refused.text
+        form['equipment_only'] = 'yes'
+        with open(first, 'rb') as payload:
+            initial = browser.post('/inspect', data=form, files={'photos': ('fixture.png', payload, 'image/png')})
+        assert initial.status_code == 200 and 'More evidence required' in initial.text
+        form['decision_id'] = initial.url.path.rsplit('/', 1)[-1]
+        with open(second, 'rb') as payload:
+            result = browser.post('/inspect', data=form, files={'photos': ('retake.png', payload, 'image/png')})
+        assert result.status_code == 200 and 'Hold advised' in result.text
+        assert result.text.index('Equipment is in its assigned room') < result.text.index('Serial matches the register')
+        assert 'Offline replay; no vision calls' in result.text
+        assert 'equipment_register.csv' in result.text and 'Schedule impact' in result.text
+        image_url = re.search(r'<img[^>]+src="([^"]+)"', result.text)[1]
+        crop = browser.get(image_url)
+        assert crop.status_code == 200 and crop.headers['content-type'] == 'image/jpeg' and crop.content[:2] == b'\xff\xd8'

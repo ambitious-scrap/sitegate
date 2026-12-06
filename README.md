@@ -26,6 +26,14 @@ uv run sitegate revalidate
 
 `SITEGATE_PROJECT` selects the project folder; [`sample_project`](sample_project) contains FICTIONAL record templates. Enter values transcribed from your own equipment and approved documents. Put photos in the checkout’s `photos/` folder or its sibling `photos/` folder, or configure approved directories with `SITEGATE_PHOTO_DIRS` (colon-separated). Files are never accepted from outside those directories. Do not include people, reflections of people, or confidential records. Live mode sends image views (not records) to Google. `SITEGATE_MODE=replay` uses the local cache and fails explicitly on a missing read. Images, cache, private project files, and decision history should not be published.
 
+### Local browser interface
+
+```sh
+uv run uvicorn sitegate.web:app --host 127.0.0.1 --port 8765
+```
+
+Open [the local inspection page](http://127.0.0.1:8765/). Upload one to four equipment-only photos, run the gate, and inspect the verdict, evidence crops, source rows, and follow-up requests. Uploads, crops and decisions are stored in the ignored `.state/` directory. Keep the server bound to loopback; it does not implement shared-user authentication. This optional interface was verified on local fixtures; use CLI and MCP for the submission unless the real-photo checkpoint passes.
+
 ### MCP (stdio)
 
 Replace the two example paths with your actual `uv` binary and clone path (the SDK uses `MCPServer` v2):
